@@ -1,52 +1,55 @@
 FROM node:16.5-buster
 
-COPY ./api /api
-WORKDIR /api
+# Container with emsdk based on official node image. Built image size: 4.36GB
 
-RUN yarn install
-
-COPY ./scripts/patch-builder /patch-builder/
-
-RUN mkdir /patch-files && \
-    mkdir /patch-builder/build-src && \
-    mkdir /patch-builder/build-tmp && \
-    mkdir /patch-builder/build-js && \
-    mkdir /patch-builder/build-c
-
+# install dependencies
 RUN apt update && \
-    apt upgrade -y && \
-    apt install -y build-essential make gcc-arm-none-eabi gcc
+    DEBIAN_FRONTEND=noninteractive apt install -y -qq \
+    build-essential make gcc-arm-none-eabi gcc \
+    faust \
+    php php-mongodb composer \
+    python python-enum34 python-jinja2 python-nose2 \
+    libasound2-dev libcurl4-openssl-dev pkg-config
 
-RUN git clone -b develop https://github.com/pingdynasty/OwlProgram /opt/OwlProgram
-
-RUN cd /opt/OwlProgram && \
-    git submodule init && \
-    git submodule update
-
-RUN cd /opt/OwlProgram/Tools && yarn add uglify-js && cd /api
-
-RUN apt install -y python python-enum34 python-jinja2 python-nose2 && \
-    git clone https://github.com/pingdynasty/hvcc.git
-
-RUN apt install -y faust
-RUN apt install -y php php-mongodb composer
-RUN cd /patch-builder && composer install && cd /api
-
-RUN git clone https://github.com/emscripten-core/emsdk.git && cd emsdk && \
+# install emsdk and emcc
+WORKDIR /api
+RUN git clone --depth=1 https://github.com/emscripten-core/emsdk.git && cd emsdk && \
     ./emsdk install latest && ./emsdk activate latest && . ./emsdk_env.sh && cat ./emsdk_env.sh
 
+# todo: remove api/emsdk/node/14.15.5_64bit/bin, and unused vars EM_CONFIG, EMSDK_NODE, EMSDK
 ENV TOOLROOT=/usr/bin/
 ENV PATH=/api/emsdk:/api/emsdk/upstream/emscripten:/api/emsdk/node/14.15.5_64bit/bin:$PATH
 ENV EMSDK=/api/emsdk
 ENV EM_CONFIG=/api/emsdk/.emscripten
 ENV EMSDK_NODE=/api/emsdk/node/14.15.5_64bit/bin/node
 
-RUN apt install -y libasound2-dev libcurl4-openssl-dev pkg-config && \
-    wget -cq https://github.com/pingdynasty/FirmwareSender/releases/download/v0.2/FirmwareSender-linux64.zip && \
+# install OwlProgram and dependencies
+RUN git clone --depth=1 -b develop https://github.com/pingdynasty/OwlProgram /opt/OwlProgram
+WORKDIR /opt/OwlProgram/Tools
+RUN yarn add uglify-js
+# RUN git clone --depth=1 https://github.com/pingdynasty/hvcc.git
+RUN wget -cq https://github.com/pingdynasty/FirmwareSender/releases/download/v0.2/FirmwareSender-linux64.zip && \    
     unzip FirmwareSender-linux64.zip -d /opt/OwlProgram/Tools && \
-    chmod +x /opt/OwlProgram/Tools/FirmwareSender && chmod +x /opt/OwlProgram/Tools/FirmwareReceiver && \
-    cd /opt/OwlProgram && make all && \
-    cd /api
+    chmod +x /opt/OwlProgram/Tools/FirmwareSender && chmod +x /opt/OwlProgram/Tools/FirmwareReceiver
+WORKDIR /opt/OwlProgram
+RUN git submodule init && \
+    git submodule update && \
+    make all
+
+# install patch builder php scripts
+COPY ./scripts/patch-builder /patch-builder/
+RUN mkdir /patch-files && \
+    mkdir /patch-builder/build-src && \
+    mkdir /patch-builder/build-tmp && \
+    mkdir /patch-builder/build-js && \
+    mkdir /patch-builder/build-c
+WORKDIR /patch-builder
+RUN composer install
+
+COPY ./api /api
+WORKDIR /api
+
+RUN yarn install
 
 EXPOSE 3000
 
