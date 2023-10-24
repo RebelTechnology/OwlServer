@@ -30,7 +30,7 @@ services:
         - MONGO_COLLECTION=patches
         - WORDPRESS_BASE_URL=http://wordpress
         - PATCH_SOURCE_URL_FRAGMENT=wp-content/uploads/patch-files
-        - PATCH_FILES_SOURCE_PATH=/patch-files
+        - PATCH_FILES_SOURCE_PATH=/uploads/patch-files
         - PATCH_BUILDER_PATH=/patch-builder/patch-builder.php
         - HEAVY_BUILD_SCRIPT_PATH=/opt/OwlProgram/compile-heavy.sh
         - BUILD_SOURCE_PATH=/patch-builder/build-src
@@ -48,6 +48,8 @@ services:
     ports:
       - 3000:3000
     restart: unless-stopped
+    volumes:
+      - ./www.rebeltech.org/opt/bitnami/wordpress/wp-content/uploads:/uploads
 
   mysql:
     image: mysql:5.7
@@ -84,8 +86,12 @@ services:
       WORDPRESS_CONFIG_EXTRA:
         define('WP_HOME','http://localhost:8080/');
         define('WP_SITEURL','http://localhost:8080/');
+        define('OWL_API','http://api:3000/');
     restart: always
+    volumes:
+      - ./www.rebeltech.org/opt/bitnami/wordpress/wp-content/uploads:/var/www/html/wp-content/uploads
 
 volumes:
   mongodb:
   mysql:
+  # uploads:

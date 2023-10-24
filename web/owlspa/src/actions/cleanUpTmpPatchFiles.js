@@ -18,7 +18,7 @@ const cleanUpTmpPatchFiles = (patchId) => {
       credentials: 'same-origin'
     }).then(response => {
       if (response.status >= 400) {
-        throw new Error('error cleaning up temporary patch files, server status: ' + response.status);
+          throw new Error('error cleaning up temporary patch files: ' + response.status + ": " + response.msg);
       }
       return response.json();
     }).then(json => {

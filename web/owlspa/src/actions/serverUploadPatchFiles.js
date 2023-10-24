@@ -69,7 +69,7 @@ const serverUploadPatchFiles = (patchFileList, patchId) => {
         }
 
         if(!response.files){
-          throw new Error('no files returned from server');
+            throw new Error('no files returned from server: ' + response.msg);
         }
 
         const fileErrors = getFileErrors(response.files)

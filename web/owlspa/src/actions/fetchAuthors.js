@@ -9,23 +9,24 @@ const fetchAuthors = () => {
     });
 
     return fetch( API_END_POINT + '/authors/')
-      .then(response => {
-        return response.json();
-      })
-      .then( response => {
-          if (response.status >= 400) {
-            console.error('bad status:', response.status);
-          } else {
-            dispatch({
-              type: 'RECEIVE_AUTHORS',
-              authors: response.result
-            });
-          }
-        },
-        (err) => {
-          console.error(err);
-        }
-      );
+	  .then(response => {
+	      if(response.ok){
+		  return  response.json()
+	      } else {
+		  console.error('bad status:', response.status);
+		  throw response;
+	      }
+	  })
+	  .then( response => {
+              dispatch({
+		  type: 'RECEIVE_AUTHORS',
+		  authors: response.result
+              });
+	  },
+	 (err) => {
+	     console.error(err);
+	 }
+     );
   }
 }
 

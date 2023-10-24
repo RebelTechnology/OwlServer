@@ -22,4 +22,4 @@ git pull origin $branch
 cd /opt/OwlServer/web/owlspa
 npm install
 npm run build:$target
-cp -r /opt/OwlServer/web/wordpress/wp-content/themes/shopkeeper-child/page-patch-library/* /home/bitnami/apps/wordpress/htdocs/wp-content/themes/shopkeeper-child/page-patch-library/
+cp -r /opt/OwlServer/web/wordpress/wp-content/themes/shopkeeper-child/page-patch-library/* /opt/bitnami/wordpress/wp-content/themes/shopkeeper-child/page-patch-library/

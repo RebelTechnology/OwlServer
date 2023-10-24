@@ -1,5 +1,12 @@
-FROM wordpress:5.7.2-php7.4-apache
+FROM node:16.5-buster as stage_build
+COPY owlspa /opt/owlspa
+WORKDIR /opt/owlspa
+RUN npm install
+RUN npm run build:prod
 
+FROM wordpress:5.7.2-php7.4-apache as stage_deploy
+
+COPY --from=stage_build /opt/wordpress/wp-content/ /var/www/html/wp-content/
 COPY wordpress/wp-content /var/www/html/wp-content
 COPY wordpress/wordpress.conf /etc/apache2/sites-available/
 RUN a2enmod proxy_http && a2ensite wordpress && a2dissite 000-default

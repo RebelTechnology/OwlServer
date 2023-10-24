@@ -77,7 +77,12 @@ function isPatchIdValid($patchId)
  */
 function getApiBaseUrl()
 {
-    $apiBaseUrl = 'https://'.$_SERVER['HTTP_HOST'].'/api';
+    // call back from the wordpress server
+    if ( defined( 'OWL_API' ) ) {
+        $apiBaseUrl = untrailingslashit(OWL_API);
+    }else{
+        $apiBaseUrl = 'https://'.$_SERVER['HTTP_HOST'].'/api';
+    }        
 /*
     $apiBaseUrl = 'http://hoxtonowl.localhost:3000';
     if (isset($_SERVER['APPLICATION_ENV'])) {
@@ -119,7 +124,7 @@ function getPatch($patchId)
     }
     $data = curl_exec($curl);
     if (curl_errno($curl)) {
-        errorOut('Unexpected error (4).');
+        errorOut('Unexpected error (4): ' . curl_error($curl));
     }
     if (false === $data) {
         errorOut('Unexpected error (5).');
@@ -181,7 +186,7 @@ function updatePatch($patch)
 
     $data = curl_exec($curl);
     if (curl_errno($curl)) {
-        errorOut('Unexpected error (4).');
+        errorOut('Unexpected error (4): ' . curl_error($curl));
     }
     if (false === $data) {
         errorOut('Unexpected error (5).');
@@ -278,17 +283,14 @@ function checkUserIsAuthorizedToEditPatch($patch, $secret = null)
 } // function checkUserIsAuthorizedToEditPatch
 
 /**
- * Returns the the path to the directory where all source files sit.
+ * Returns the path to the directory where all source files sit.
  *
  * @return string
- *     The the path to the directory where all source files sit.
+ *     The path to the directory where all source files sit.
  */
 function getBaseDirPath()
 {
-    $baseDirPath = realpath(dirname(__FILE__) . '/../uploads');
-    if ($_SERVER['HTTP_HOST'] == 'hoxtonowl.localhost:8000') { // FIXME - Remove this if block?
-        $baseDirPath = '/home/kyuzz/Projects/HoxtonOwl.com/wp-content/uploads';
-    }
+    $baseDirPath = wp_upload_dir()['basedir'];
     $baseDirPath .= '/patch-files';
 
     return $baseDirPath;

@@ -34,11 +34,11 @@ RUN wget -cq https://github.com/pingdynasty/FirmwareSender/releases/download/v0.
 WORKDIR /opt/OwlProgram
 RUN git submodule init && \
     git submodule update && \
-    make all
+    EM_CACHE=/api/emsdk/.emscripten_cache EM_CONFIG=/api/emsdk/.emscripten make clean all minify
 
 # install patch builder php scripts
 COPY ./scripts/patch-builder /patch-builder/
-RUN mkdir /patch-files && \
+RUN mkdir -p /uploads/patch-files && \
     mkdir /patch-builder/build-src && \
     mkdir /patch-builder/build-tmp && \
     mkdir /patch-builder/build-js && \
@@ -48,7 +48,6 @@ RUN composer install
 
 COPY ./api /api
 WORKDIR /api
-
 RUN yarn install
 
 EXPOSE 3000

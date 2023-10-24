@@ -89,7 +89,8 @@ const fetchPatchSourceCodeFiles = (fileUrls, patchId) => {
 
     fileUrls.forEach((fileUrl, index) => {
 
-      if( !fileUrl || (!isHostedSourceFile(fileUrl) && !isGithubFile(fileUrl)) ){
+      // if( !fileUrl || (!isHostedSourceFile(fileUrl) && !isGithubFile(fileUrl)) ){
+      if( !fileUrl ){
         dispatch({
           type: 'FETCH_PATCH_SOURCE_FILE_ERROR',
           patchId,
@@ -99,30 +100,6 @@ const fetchPatchSourceCodeFiles = (fileUrls, patchId) => {
         return;
       }
 
-      if(isHostedSourceFile(fileUrl)){
-        dispatch({
-          type: 'FETCH_PATCH_SOURCE_FILE_REQUEST',
-          patchId,
-          index
-        });
-        fetchHostedFile(fileUrl).then( text => {
-          dispatch({
-            type: 'FETCH_PATCH_SOURCE_FILE_SUCCESS',
-            patchId,
-            index,
-            fileString: text,
-            fileUrl
-          });
-        }).catch( err => {
-          console.error(err);
-          dispatch({
-            type: 'FETCH_PATCH_SOURCE_FILE_ERROR',
-            patchId,
-            index,
-            reason: '// Could not fetch file.'
-          });
-        });
-      }
       if(isGithubFile(fileUrl)){
         dispatch({
           type: 'FETCH_PATCH_SOURCE_FILE_REQUEST',
@@ -155,9 +132,32 @@ const fetchPatchSourceCodeFiles = (fileUrls, patchId) => {
             reason: '// Could not fetch file.'
           });
         });
+      }else{
+        // if(isHostedSourceFile(fileUrl)){
+        dispatch({
+          type: 'FETCH_PATCH_SOURCE_FILE_REQUEST',
+          patchId,
+          index
+        });
+        fetchHostedFile(fileUrl).then( text => {
+          dispatch({
+            type: 'FETCH_PATCH_SOURCE_FILE_SUCCESS',
+            patchId,
+            index,
+            fileString: text,
+            fileUrl
+          });
+        }).catch( err => {
+          console.error(err);
+          dispatch({
+            type: 'FETCH_PATCH_SOURCE_FILE_ERROR',
+            patchId,
+            index,
+            reason: '// Could not fetch file.'
+          });
+        });
       }
     });
-
   }
 }
 

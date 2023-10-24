@@ -176,8 +176,20 @@ function downloadSourceFile($url, $dstPath) {
 
         return downloadGithubFile($url, $dstPath);
 
-    } elseif ($r['host'] === 'www.rebeltech.org' || $r['host'] === 'rebeltech.org' || $r['host'] === 'dev.rebeltech.org' || $r['host'] === 'hoxtonowl.com' || $r['host'] === 'www.hoxtonowl.com') {
-
+    } elseif (strpos($r['path'], 'wp-content/uploads/patch-files') !== false) {
+        // assume local file, available in /uploads/patch-files
+        // todo: set location of /uploads in a variable
+        $path = $r['path'];
+        $file = explode('/wp-content', $path)[1]; // remove /wp-content from path
+        $filename = array_pop(explode('/', $url));
+        $newfile = $dstPath . '/' . $filename;
+        if (!copy($file, $newfile)) {
+          outputError("Could not copy $file to $newfile.");
+          return false;
+        }
+        return $filename;
+    } else {
+    // } elseif ($r['host'] === 'www.rebeltech.org' || $r['host'] === 'rebeltech.org' || $r['host'] === 'dev.rebeltech.org' || $r['host'] === 'hoxtonowl.com' || $r['host'] === 'www.hoxtonowl.com') {
         $arrContextOptions = [];
         if (ENVIRONMENT !== ENVIRONMENT_PRODUCTION) { // accept self-signed SSL certificates
             $arrContextOptions['ssl'] = [ 'verify_peer' => false, 'verify_peer_name' => false ];
@@ -199,9 +211,9 @@ function downloadSourceFile($url, $dstPath) {
 
         return $filename;
 
-    } else {
-        outputError('Bad source file URL (3).');
-        return false;
+    // } else {
+    //     outputError('Bad source file URL (3).');
+    //     return false;
     }
 } // function downloadSelfHostedSourceFile
 
@@ -297,6 +309,7 @@ if (MONGO_USE_AUTH) {
     $mongoConnectionString .= MONGO_USER . ':' . MONGO_PASS . '@';
 }
 $mongoConnectionString .= MONGO_HOST . ':' . MONGO_PORT;
+$mongoConnectionString .= '/' . MONGO_DATABASE;
 $mongoDb = MONGO_DATABASE;
 $collection = MONGO_COLLECTION;
 

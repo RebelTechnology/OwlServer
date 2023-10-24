@@ -289,7 +289,7 @@ const patchFieldValidators = {
           err.index = i;
           throw err;
         }
-
+/*
         if (validHosts.indexOf(url.host) === -1) {
           const err = new PatchFieldValidationError('github', 'Host Error, source files can only be hosted on our servers or on GitHub.');
           err.index = i;
@@ -316,6 +316,7 @@ const patchFieldValidators = {
           err.index = i;
           throw err;
         }
+*/
       }
     }
   },
