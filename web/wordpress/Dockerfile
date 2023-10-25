@@ -5,11 +5,12 @@ RUN npm install
 RUN npm run build:prod
 
 FROM wordpress:5.7.2-php7.4-apache as stage_deploy
-
 COPY --from=stage_build /opt/wordpress/wp-content/ /var/www/html/wp-content/
 COPY wordpress/wp-content /var/www/html/wp-content
-COPY wordpress/wordpress.conf /etc/apache2/sites-available/
+COPY apache/wordpress.conf /etc/apache2/sites-available/
 RUN a2enmod proxy_http && a2ensite wordpress && a2dissite 000-default
+
+# todo: OwlProgram doxygen for alias /docs
 
 # ADD wp-config.php /var/www/html/
 # ADD wp-settings.php /var/www/html/
