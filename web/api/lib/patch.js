@@ -42,7 +42,7 @@ class Patch {
 
         // instructions and description are required if patch is published
         if (this.published && (field === 'instructions' || field === 'description')) {
-          throw new PatchValidationError(field, `Field '${field}' is required.`);
+          throw new PatchValidationError(field, `Field '${field}' is required to publish a patch.`);
         }
       } else {
 
