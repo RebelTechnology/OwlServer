@@ -25,7 +25,7 @@ services:
     depends_on:
       - mongo
     environment:
-        - NODE_ENV=staging
+        - NODE_ENV=production
         - API_PORT=3000
         - MONGO_COLLECTION=patches
         - WORDPRESS_BASE_URL=http://wordpress
@@ -62,7 +62,6 @@ services:
       MYSQL_RANDOM_ROOT_PASSWORD: "1"
     volumes:
       - mysql:/var/lib/mysql
-      - ./mysql-dump/:/docker-entrypoint-initdb.d
 
   wordpress:
     build: 
