@@ -22,6 +22,17 @@ ENV EMSDK=/api/emsdk
 ENV EM_CONFIG=/api/emsdk/.emscripten
 ENV EM_CACHE=/api/emsdk/.emscripten_cache
 
+ENV PATCH_FILES_SOURCE_PATH=/uploads/patch-files
+ENV PATCH_BUILDER_PATH=/patch-builder/patch-builder.php
+ENV HEAVY_BUILD_SCRIPT_PATH=/opt/OwlProgram/compile-heavy.sh
+ENV BUILD_SOURCE_PATH=/patch-builder/build-src
+ENV BUILD_TEMP_PATH=/patch-builder/build-tmp
+ENV SYSEX_PATH=/patch-builder/build
+ENV JS_PATH=/patch-builder/build-js
+ENV C_PATH=/patch-builder/build-c
+ENV JS_BUILD_TYPE=min
+ENV NODE_ENV=production
+
 # install OwlProgram and dependencies
 RUN git clone --depth=1 -b develop https://github.com/pingdynasty/OwlProgram /opt/OwlProgram
 WORKDIR /opt/OwlProgram/Tools
