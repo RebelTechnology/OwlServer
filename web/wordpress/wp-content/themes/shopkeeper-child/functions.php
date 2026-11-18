@@ -71,4 +71,60 @@
     }
     return $url;
   }
+
+  /* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  *  Patch-library cutover: 301 redirect to the standalone site.
+  *
+  *  CUTOVER ONLY. Enable this (set OWL_PATCH_LIBRARY_CUTOVER) only when the new
+  *  site at patches.rebeltech.org is live; see OwlPatchLibrary docs/cutover.md.
+  *  While the constant is unset this function returns immediately and nothing
+  *  about the live site changes.
+  *
+  *  The old library lived under /patch-library/... (served as the SPA via the
+  *  rewrite rule and page template above). The new SPA serves the same views
+  *  from the site root, so the path after /patch-library maps straight across:
+  *    /patch-library                     -> https://patches.rebeltech.org/
+  *    /patch-library/patches/latest      -> https://patches.rebeltech.org/patches/latest
+  *    /patch-library/patch/<seoName>     -> https://patches.rebeltech.org/patch/<seoName>
+  *    /patch-library/patches/my-patches  -> https://patches.rebeltech.org/patches/my-patches
+  *  The query string is preserved.
+  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+
+  function owl_patch_library_cutover_redirect() {
+    if ( ! defined( 'OWL_PATCH_LIBRARY_CUTOVER' ) || ! OWL_PATCH_LIBRARY_CUTOVER ) {
+      return; // Not cut over yet: WordPress keeps serving the SPA.
+    }
+
+    $new_site = defined( 'OWL_PATCH_LIBRARY_NEW_SITE' )
+      ? OWL_PATCH_LIBRARY_NEW_SITE
+      : 'https://patches.rebeltech.org';
+
+    // Path only, without the query string, URL-decoded for matching.
+    $request = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+    $path    = parse_url( $request, PHP_URL_PATH );
+    if ( ! is_string( $path ) ) {
+      return;
+    }
+
+    // Match /patch-library and anything beneath it (with or without a trailing slash).
+    if ( ! preg_match( '#^/patch-library(/.*)?$#', $path, $m ) ) {
+      return;
+    }
+
+    $suffix = isset( $m[1] ) ? $m[1] : '/';           // the part after /patch-library
+    $query  = parse_url( $request, PHP_URL_QUERY );    // the original query string, if any
+
+    $target = rtrim( $new_site, '/' ) . $suffix;
+    if ( is_string( $query ) && $query !== '' ) {
+      $target .= '?' . $query;
+    }
+
+    wp_redirect( $target, 301 );
+    exit;
+  }
+
+  // 'template_redirect' runs after the request is parsed but before output, which is
+  // early enough to replace the SPA page with a redirect and late enough that WordPress
+  // has loaded (so the constants above are available).
+  add_action( 'template_redirect', 'owl_patch_library_cutover_redirect', 0 );
   
