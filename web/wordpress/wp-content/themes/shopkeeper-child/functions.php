@@ -67,6 +67,17 @@
   
   function my_patches_redirect_endpoint ($url, $endpoint, $value, $permalink){
     if( $endpoint == '/patch-library/patches/my-patches'){
+      // CUTOVER: once the standalone library is live, point "My Patches" straight at
+      // the new site's my-patches list instead of this WordPress path, so the link
+      // does not rely on the 301 (and does not briefly hit WordPress). Gated behind
+      // OWL_PATCH_LIBRARY_CUTOVER; unset today, so the link is unchanged until the
+      // operator enables it (OwlPatchLibrary docs/cutover.md).
+      if ( defined( 'OWL_PATCH_LIBRARY_CUTOVER' ) && OWL_PATCH_LIBRARY_CUTOVER ) {
+        $new_site = defined( 'OWL_PATCH_LIBRARY_NEW_SITE' )
+          ? OWL_PATCH_LIBRARY_NEW_SITE
+          : 'https://patches.rebeltech.org';
+        return rtrim( $new_site, '/' ) . '/patches/my-patches';
+      }
       $url = site_url() . $endpoint;
     }
     return $url;
