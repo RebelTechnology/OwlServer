@@ -27,8 +27,6 @@
     flush_rewrite_rules();
   }
 
-  add_action('init', 'add_owl_spa_rewrite_rules');
-
   function registerSpaScripts() {
     // spa js bundle
     wp_register_script('spa_bundle',
@@ -40,7 +38,15 @@
     wp_register_style( 'legacy-app-style', get_template_directory_uri().'-child/page-patch-library/css/app-style.css', '', '2.0.1', 'screen' );
   }
 
-  add_action('wp_enqueue_scripts', 'registerSpaScripts');
+  // CUTOVER: the standalone site (patches.rebeltech.org) now owns the SPA, so WordPress
+  // stops serving the owlspa bundle and its rewrite rule. Gated behind
+  // OWL_PATCH_LIBRARY_CUTOVER (unset today), so the integration is unchanged until the
+  // operator enables it (OwlPatchLibrary docs/cutover.md). When enabled, /patch-library
+  // URLs are handled by the 301 above instead of the SPA page template.
+  if ( ! defined( 'OWL_PATCH_LIBRARY_CUTOVER' ) || ! OWL_PATCH_LIBRARY_CUTOVER ) {
+    add_action('init', 'add_owl_spa_rewrite_rules');
+    add_action('wp_enqueue_scripts', 'registerSpaScripts');
+  }
 
   function wpse_login_styles() {
     wp_enqueue_style( 'wpse-custom-login', get_stylesheet_directory_uri() . '/style-login.css' );

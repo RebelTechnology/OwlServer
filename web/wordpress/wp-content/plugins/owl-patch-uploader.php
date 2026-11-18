@@ -9,6 +9,16 @@
  * License:     WTFPL 2.0 http://www.wtfpl.net/
  */
 
+/*
+ * CUTOVER: SUPERSEDED by the standalone patch library (patches.rebeltech.org).
+ * The new API owns source uploads and downloads itself (same 256 kB / extension
+ * limits; see OwlPatchLibrary docs/api.md), so this admin-ajax upload endpoint is
+ * no longer used. At cutover the operator DEACTIVATES this plugin (OwlPatchLibrary
+ * docs/cutover.md). It is left in the repo, inert once deactivated, so the cutover
+ * is reversible by reactivating it. Do not deactivate before the cutover: the old
+ * API still depends on it.
+ */
+
 defined('ABSPATH') or die('No script kiddies please!');
 
 define('DOING_AJAX', true);
