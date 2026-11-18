@@ -26,7 +26,10 @@
  *   - wp_admin   : whether the user is a WordPress administrator. The API treats a truthy wp_admin
  *                  (or a `roles` claim containing "administrator") as isAdmin. isAdmin is decided
  *                  from these claims on every login and never from the client.
- *   - sub        : the subject (the OpenID Connect Server plugin sets this to the WordPress user ID).
+ *   - sub        : the subject. The OpenID Connect Server plugin sets this to the WordPress user_login
+ *                  (not the numeric ID: that is wp_user_id).
+ * The plugin returns the profile claims (name, wp_user_id, wp_admin) from the userinfo endpoint; the ID token
+ * carries only sub and the standard claims. The API fetches userinfo when the ID token lacks wp_user_id.
  * If the API's claim names are reconfigured (OIDC_WORDPRESS_CLAIM_*), change the names below to match.
  */
 
@@ -58,6 +61,23 @@ function owl_oidc_registered_clients($clients)
 }
 
 add_filter('oidc_registered_clients', 'owl_oidc_registered_clients');
+
+/**
+ * Lets every WordPress user sign in to the patch library, not only those who can edit posts.
+ *
+ * OpenID Connect Server refuses users without the capability returned by this filter, and its default is
+ * `edit_posts`, which subscribers and shop customers (most accounts on rebeltech.org) do not have: they get
+ * "You don't have permission to use OpenID Connect" and cannot log in to the patch library. `read` is held by
+ * every role. The filter applies to every OIDC client of this site; the patch library is the only one.
+ *
+ * @return string
+ */
+function owl_oidc_minimal_capability()
+{
+    return 'read';
+}
+
+add_filter('oidc_minimal_capability', 'owl_oidc_minimal_capability');
 
 /**
  * Adds the patch-library claims to the ID token / userinfo response.
