@@ -10,7 +10,7 @@
  */
 
 /*
- * CUTOVER: SUPERSEDED by the standalone patch library (patches.rebeltech.org).
+ * CUTOVER: SUPERSEDED by the standalone patch library (patch.rebeltech.org).
  * The new API authenticates users through WordPress as an OpenID Connect provider
  * (see owl-oidc-claims.php and OwlPatchLibrary docs/api.md), not through this
  * XML-RPC cookie bridge or the admin-ajax user-info endpoints. At cutover the

@@ -3,7 +3,7 @@
  * Plugin Name: OWL OIDC Claims
  * Plugin URI:  https://github.com/RebelTechnology/OwlServer
  * Description: Makes WordPress an OpenID Connect provider for the standalone patch library
- *              (patches.rebeltech.org). Registers the patch-library client and adds the claims
+ *              (patch.rebeltech.org). Registers the patch-library client and adds the claims
  *              the new API reads to identify the user.
  * Version:     1.0.0
  * Author:      Rebel Technology
@@ -39,7 +39,7 @@ defined('ABSPATH') or die('No script kiddies please!');
  * Registers the patch-library site as an OIDC client of this WordPress install.
  *
  * Fill in client_id, secret and redirect_uri at cutover (docs/cutover.md): the redirect_uri is
- * <PUBLIC_BASE_URL>/api/login/callback, e.g. https://patches.rebeltech.org/api/login/callback.
+ * <PUBLIC_BASE_URL>/api/login/callback, e.g. https://patch.rebeltech.org/api/login/callback.
  * Keep the secret out of version control; set it from a constant defined in wp-config.php.
  *
  * @param array $clients
@@ -52,7 +52,7 @@ function owl_oidc_registered_clients($clients)
         'secret'       => defined('OWL_OIDC_CLIENT_SECRET') ? OWL_OIDC_CLIENT_SECRET : '',
         'redirect_uri' => defined('OWL_OIDC_REDIRECT_URI')
             ? OWL_OIDC_REDIRECT_URI
-            : 'https://patches.rebeltech.org/api/login/callback',
+            : 'https://patch.rebeltech.org/api/login/callback',
         'grant_types'  => array('authorization_code'),
         'scope'        => 'openid profile email',
     );
