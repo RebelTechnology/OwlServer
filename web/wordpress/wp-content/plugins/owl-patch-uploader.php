@@ -10,7 +10,7 @@
  */
 
 /*
- * CUTOVER: SUPERSEDED by the standalone patch library (patches.rebeltech.org).
+ * CUTOVER: SUPERSEDED by the standalone patch library (patch.rebeltech.org).
  * The new API owns source uploads and downloads itself (same 256 kB / extension
  * limits; see OwlPatchLibrary docs/api.md), so this admin-ajax upload endpoint is
  * no longer used. At cutover the operator DEACTIVATES this plugin (OwlPatchLibrary

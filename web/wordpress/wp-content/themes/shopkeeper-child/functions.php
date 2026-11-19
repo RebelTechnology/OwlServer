@@ -38,7 +38,7 @@
     wp_register_style( 'legacy-app-style', get_template_directory_uri().'-child/page-patch-library/css/app-style.css', '', '2.0.1', 'screen' );
   }
 
-  // CUTOVER: the standalone site (patches.rebeltech.org) now owns the SPA, so WordPress
+  // CUTOVER: the standalone site (patch.rebeltech.org) now owns the SPA, so WordPress
   // stops serving the owlspa bundle and its rewrite rule. Gated behind
   // OWL_PATCH_LIBRARY_CUTOVER (unset today), so the integration is unchanged until the
   // operator enables it (OwlPatchLibrary docs/cutover.md). When enabled, /patch-library
@@ -81,7 +81,7 @@
       if ( defined( 'OWL_PATCH_LIBRARY_CUTOVER' ) && OWL_PATCH_LIBRARY_CUTOVER ) {
         $new_site = defined( 'OWL_PATCH_LIBRARY_NEW_SITE' )
           ? OWL_PATCH_LIBRARY_NEW_SITE
-          : 'https://patches.rebeltech.org';
+          : 'https://patch.rebeltech.org';
         return rtrim( $new_site, '/' ) . '/patches/my-patches';
       }
       $url = site_url() . $endpoint;
@@ -93,17 +93,17 @@
   *  Patch-library cutover: 301 redirect to the standalone site.
   *
   *  CUTOVER ONLY. Enable this (set OWL_PATCH_LIBRARY_CUTOVER) only when the new
-  *  site at patches.rebeltech.org is live; see OwlPatchLibrary docs/cutover.md.
+  *  site at patch.rebeltech.org is live; see OwlPatchLibrary docs/cutover.md.
   *  While the constant is unset this function returns immediately and nothing
   *  about the live site changes.
   *
   *  The old library lived under /patch-library/... (served as the SPA via the
   *  rewrite rule and page template above). The new SPA serves the same views
   *  from the site root, so the path after /patch-library maps straight across:
-  *    /patch-library                     -> https://patches.rebeltech.org/
-  *    /patch-library/patches/latest      -> https://patches.rebeltech.org/patches/latest
-  *    /patch-library/patch/<seoName>     -> https://patches.rebeltech.org/patch/<seoName>
-  *    /patch-library/patches/my-patches  -> https://patches.rebeltech.org/patches/my-patches
+  *    /patch-library                     -> https://patch.rebeltech.org/
+  *    /patch-library/patches/latest      -> https://patch.rebeltech.org/patches/latest
+  *    /patch-library/patch/<seoName>     -> https://patch.rebeltech.org/patch/<seoName>
+  *    /patch-library/patches/my-patches  -> https://patch.rebeltech.org/patches/my-patches
   *  The query string is preserved.
   * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
 
@@ -114,7 +114,7 @@
 
     $new_site = defined( 'OWL_PATCH_LIBRARY_NEW_SITE' )
       ? OWL_PATCH_LIBRARY_NEW_SITE
-      : 'https://patches.rebeltech.org';
+      : 'https://patch.rebeltech.org';
 
     // Path only, without the query string, URL-decoded for matching.
     $request = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
